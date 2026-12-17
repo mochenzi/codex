@@ -1,0 +1,3 @@
+music
+levels (np.float32(0.316), np.float32(0.054)) (np.float32(0.895), np.float32(0.0275))
+peak (np.float32(0.837), np.float32(0.1018))

@@ -1,0 +1,10 @@
+let n=1;const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],d=$('dialog')
+function jump(id){if(id==='cover') window.scrollTo(0,0);else $('#'+id).scrollIntoView()}
+function show(i){n=(i+20)%21+1;let a=$('#s'+n);$('.viewer').replaceChildren(a.querySelector('.frame').cloneNode(true));$('.dinfo').textContent=String(n).padStart(2,'0')+' / 21　'+a.querySelector('.voice').textContent;if(!d.open)d.showModal()}
+all('article .frame').forEach(f=>{f.onclick=()=>show(+f.dataset.n);f.onkeydown=e=>{if(e.key==='Enter')f.click()}})
+document.addEventListener('keydown',e=>{if(!d.open)return;if(e.key==='ArrowLeft')show(n-1);if(e.key==='ArrowRight')show(n+1)})
+d.onclick=e=>{if(e.target===d)d.close()}
+$('#read').onclick=()=>{let a=document.body.classList.toggle('simple');$('#read').textContent=a?'恢复画面':'只读文案';$('#read').classList.toggle('on',a);$('select').options[0].disabled=a;if(a&&$('select').value==='cover')$('select').value='c0'}
+$('#note').onclick=()=>{let a=document.body.classList.toggle('annotate');$('#save').hidden=!a;$('#note').classList.toggle('on',a);$('#note').textContent=a?'隐藏批注':'逐镜批注'}
+all('textarea').forEach(t=>{let key='kitchen_v1_'+t.dataset.no;try{t.value=localStorage.getItem(key)||''}catch{}t.oninput=()=>{try{localStorage.setItem(key,t.value)}catch{}}})
+$('#save').onclick=()=>{let out=all('textarea').filter(t=>t.value.trim()).map(t=>'第 '+t.dataset.no+' 镜　'+t.closest('article').querySelector('b').textContent+'\n'+t.value.trim());if(!out.length){alert('请先在相应镜头下填写批注。');return}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+document.title+'\n\n'+out.join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='分镜审阅意见.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}

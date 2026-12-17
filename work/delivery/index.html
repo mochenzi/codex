@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程素材下载 · AI时代，我们装房还需要设计师吗？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf3e7;background:#081219;font:16px/1.5 system-ui,"PingFang SC",sans-serif}main{margin:4vh auto;max-width:940px;padding:0 26px 32px}
+header,section{display:flex;justify-content:space-between;align-items:center}header{padding-bottom:13px;border-bottom:1px solid #2d3a44;font-size:14px;color:#edc085}header span+span{font:13px monospace;color:#9fb6c4}section{position:relative;padding:34px 0 25px;isolation:isolate}img{width:53%;position:absolute;right:-2%;top:8%;z-index:-1}h1{font:700 clamp(28px,3.5vw,38px)/1.47 "Songti SC","Noto Serif CJK SC",serif;margin:0 0 18px}a,button{color:inherit;cursor:pointer;text-decoration:none;display:inline-block;font:inherit}#all{background:#ffd498;color:#10191d;padding:12px 19px;font-weight:600;border-radius:7px}#all:hover{background:#ffe5b9}button,#save{background:none;border:none;padding:8px 0;color:#a9e6d3;font-size:14px;text-decoration:underline;text-underline-offset:5px}button:disabled{opacity:.75}h2{font-size:21px;margin:0}p{font-size:14px;color:#b7c9d3;margin:6px 0 15px}ol{padding:0;list-style:none;margin:0}li a{display:flex;align-items:center;padding:14px 4px;gap:18px;border-top:1px solid #2d3a44}li a:hover{background:#101f29}li span{font:15px monospace;color:#e7c592}li small{color:#a9c0ce;font-size:14px}li strong{min-width:115px;font-weight:500}li em{font:14px monospace;color:#ffdaa1;margin-left:auto;white-space:nowrap}li b{font-size:20px;font-weight:400;color:#f1ca90}#status{display:block;color:#a9e6d3;font-size:14px}#save[hidden]{display:none}
+@media(max-width:750px){img{position:static;width:min(350px,98%);margin:-5px auto -14px;display:block}section{display:block;padding-top:14px}h1{font-size:clamp(20px,6.7vw,26px);line-height:1.5;margin-bottom:12px}main{padding:0 16px 25px;margin:20px auto}li a{display:grid;grid-template-columns:21px 1fr auto 18px;gap:4px 8px}li small{grid-area:2/2/3/5;font-size:13px}#all{text-align:center;display:block}header span+span{font-size:12px}}
+</style><main>
+<header><span>工程素材下载</span><span>01:45　/　30 FPS　/　96 FILES</span></header>
+<section><img src="/home.png" alt="动画中的厨房与客厅"><div><h1>AI时代，<br>我们装房还需要设计师吗？</h1>
+<a id="all" download href="/AI-Design-Project.zip">↓ 下载完整工程包　58.3 MB</a><div><button id="retry">下载中断？改用分段下载并自动合并</button></div><span role="status" id="status"></span><a hidden id="save" download="AI-Design-Project.zip">再次保存完整 ZIP</a></div></section>
+<h2>按需下载</h2><p>每个 ZIP 都能单独解压。要还原完整工程，请把五个包里的内容解压到同一文件夹，合并同名目录。</p>
+<ol>
+<li><a download href="/01-core.zip"><span>01</span><strong>核心工程</strong><small>两个 Blender 场景、动画代码、28 张关键帧、SRT 字幕和说明</small><em>5.0 MB</em><b>↓</b></a></li>
+<li><a download href="/02-scenes.zip"><span>02</span><strong>场景图层</strong><small>住宅、人物、管线和碰撞特写等 20 张图层</small><em>8.0 MB</em><b>↓</b></a></li>
+<li><a download href="/03-motion.zip"><span>03</span><strong>冰箱门序列</strong><small>开头撞停和片尾打开的 35 张姿态图</small><em>15.3 MB</em><b>↓</b></a></li>
+<li><a download href="/04-music.zip"><span>04</span><strong>配乐分轨</strong><small>WAV · 48 kHz · 立体声</small><em>16.7 MB</em><b>↓</b></a></li>
+<li><a download href="/05-effects.zip"><span>05</span><strong>音效分轨</strong><small>WAV · 48 kHz · 立体声</small><em>13.2 MB</em><b>↓</b></a></li>
+</ol><p>若要用代码重新渲染画面，请同时下载 01、02 和 03。音轨均从第 0 秒开始。</p></main>
+<script>
+const btn=document.querySelector('#retry'), output=document.querySelector('#status'),save=document.querySelector('#save'), total=ZIP_SIZE_HERE, unit=1048576;
+document.querySelector('#all').textContent='↓ 下载完整工程包　'+(total/unit).toFixed(1)+' MB';
+btn.onclick=async()=>{
+ btn.disabled=true;save.hidden=true;output.textContent='正在分段下载…';let next=0,done=0,stopped=false;
+ try{
+ const data=new Uint8Array(total);
+ async function worker(){
+  while(next*unit<total&&!stopped){
+    const idx=next++;
+    for (let attempt=0;attempt<4;attempt++){
+     try{
+      const r=await fetch('/chunk/'+idx,{cache:'no-store'});if(!r.ok)throw Error();
+      const buf=await r.arrayBuffer();
+      if(buf.byteLength!==Math.min(total-idx*unit,unit))throw Error();
+      data.set(new Uint8Array(buf),idx*unit);done+=buf.byteLength;
+      if(!stopped)output.textContent='已下载 '+(100*done/total).toFixed(0)+'%';break;
+     }catch(e){if(attempt===3)throw e;await new Promise(r=>setTimeout(r,(attempt+1)*550))}
+    }
+  }
+ }
+ await Promise.all([worker(),worker(),worker()]);
+ if(done!==total)throw Error();
+ if(window.crypto?.subtle){
+  const h=await crypto.subtle.digest('SHA-256',data);
+  if(Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')!=='DIGEST_HERE')throw Error()
+ }
+ if(save.href.startsWith('blob:'))URL.revokeObjectURL(save.href);
+ save.href=URL.createObjectURL(new Blob([data],{type:'application/zip'}));save.hidden=false;save.click();
+ output.textContent='已合并并校验。若未弹出下载，请点下方保存。'
+ }catch(e){stopped=true;output.textContent='连接中断，请重试或使用下方五个小包。'}
+ finally{btn.disabled=false}
+}
+</script></html>
